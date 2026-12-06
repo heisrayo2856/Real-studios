@@ -30,15 +30,53 @@
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+  <!-- Apply saved theme immediately to prevent white flash -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('hdyfbl_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
   <style>
     :root {
       --bg-color: #f7f4ef;
       --card-bg: #ffffff;
+      --input-bg: #fbf9f5;
+      --pill-bg: #eee8e0;
+      --pill-text: #666666;
+      --track-bg: #e3ded6;
       --accent-color: #d96238;
       --accent-hover: #c4522a;
       --text-main: #2b2b2b;
       --text-muted: #737373;
+      --quote-text: #4a4a4a;
       --border-color: #e5e0d8;
+      --bubble-bg: #2b2b2b;
+      --bubble-text: #ffffff;
+      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Dark Mode Palette (Matched to Real Space Mockup) */
+    [data-theme="dark"] {
+      --bg-color: #121212;
+      --card-bg: #1c1c1c;
+      --input-bg: #262626;
+      --pill-bg: #242424;
+      --pill-text: #d4d4d4;
+      --track-bg: #2a2a2a;
+      --accent-color: #d96238;
+      --accent-hover: #e56f45;
+      --text-main: #f2f2f2;
+      --text-muted: #9a9a9a;
+      --quote-text: #e0e0e0;
+      --border-color: #2e2e2e;
+      --bubble-bg: #2d2d2d;
+      --bubble-text: #f2f2f2;
+      --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
     }
 
     * {
@@ -54,6 +92,7 @@
       display: flex;
       justify-content: center;
       padding: 24px 16px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .container {
@@ -61,20 +100,48 @@
       max-width: 480px;
     }
 
-    /* Header Badges & Titles */
-    .badge-container {
-      text-align: center;
-      margin-bottom: 16px;
+    /* Top Header Bar with #HDYFBL & Theme Toggle */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
     }
 
     .tag-badge {
       display: inline-block;
-      background: #eee8e0;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-color);
       padding: 6px 12px;
       border-radius: 12px;
       font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--pill-text);
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
       font-weight: 600;
-      color: #666;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--accent-color);
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.96);
     }
 
     .title {
@@ -103,9 +170,10 @@
     .progress-bar {
       flex: 1;
       height: 6px;
-      background: #e3ded6;
+      background: var(--track-bg);
       border-radius: 3px;
       overflow: hidden;
+      transition: background-color 0.25s ease;
     }
 
     .progress-fill {
@@ -124,10 +192,12 @@
     /* Main Form Card */
     .card {
       background: var(--card-bg);
+      border: 1px solid var(--border-color);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      box-shadow: var(--card-shadow);
       margin-bottom: 32px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .form-group {
@@ -157,7 +227,7 @@
     }
 
     .word-count.limit-exceeded {
-      color: #d93838;
+      color: #e04848;
       font-weight: 700;
     }
 
@@ -167,8 +237,9 @@
       top: -58px;
       left: 0;
       right: 0;
-      background: #2b2b2b;
-      color: #ffffff;
+      background: var(--bubble-bg);
+      color: var(--bubble-text);
+      border: 1px solid var(--border-color);
       padding: 8px 12px;
       border-radius: 8px;
       font-size: 0.75rem;
@@ -177,7 +248,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
       z-index: 10;
       animation: floatIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
@@ -191,7 +262,7 @@
       height: 0;
       border-left: 6px solid transparent;
       border-right: 6px solid transparent;
-      border-top: 6px solid #2b2b2b;
+      border-top: 6px solid var(--bubble-bg);
     }
 
     .bubble-close {
@@ -226,13 +297,23 @@
 
     input[type="text"], textarea {
       width: 100%;
-      background: #fbf9f5;
+      background: var(--input-bg);
       border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 12px;
       font-size: 0.9rem;
       color: var(--text-main);
       outline: none;
+      transition: background-color 0.25s ease, border-color 0.2s ease, color 0.25s ease;
+    }
+
+    input[type="text"]::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent-color);
     }
 
     textarea {
@@ -315,19 +396,19 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: #eee8e0;
-      border: none;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       color: var(--text-main);
       text-decoration: none;
-      transition: background 0.2s, transform 0.1s;
+      transition: background 0.2s, border-color 0.2s, transform 0.1s;
     }
 
     .social-btn:hover {
-      background: var(--border-color);
+      border-color: var(--accent-color);
       transform: translateY(-2px);
     }
 
@@ -355,7 +436,7 @@
       line-height: 1.4;
     }
 
-        .ig-collection-btn {
+    .ig-collection-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -373,7 +454,6 @@
       background: var(--accent-hover);
       color: #ffffff;
     }
-
 
     .ig-icon {
       width: 16px;
@@ -394,9 +474,11 @@
 
     .realism-card {
       background: var(--card-bg);
+      border: 1px solid var(--border-color);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .realism-top-actions {
@@ -450,16 +532,22 @@
       font-style: italic;
       font-size: 0.95rem;
       line-height: 1.5;
-      color: #4a4a4a;
+      color: var(--quote-text);
       margin-top: 8px;
+      transition: color 0.25s ease;
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <div class="badge-container">
+    <!-- Top Header Bar -->
+    <div class="top-nav">
       <span class="tag-badge">#HDYFBL</span>
+      <button type="button" id="themeToggle" class="theme-toggle-btn" aria-label="Toggle Dark Mode">
+        <span id="themeIcon">🌙 / ☀️</span>
+        <span>Mode</span>
+      </button>
     </div>
 
     <h1 class="title">2000 People: How Do You Feel About Life?</h1>
@@ -609,6 +697,7 @@
     ];
 
     document.addEventListener('DOMContentLoaded', () => {
+      setupThemeToggle();
       setupShareLinks();
 
       const spinBtn = document.getElementById('spinBtn');
@@ -704,6 +793,23 @@
 
       fetchData();
     });
+
+    /* Dark Mode Toggle Logic */
+    function setupThemeToggle() {
+      const toggleBtn = document.getElementById('themeToggle');
+      if (!toggleBtn) return;
+
+      toggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('hdyfbl_theme', 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('hdyfbl_theme', 'dark');
+        }
+      });
+    }
 
     function closeBubble() {
       const bubble = document.getElementById('infoBubble');
@@ -808,4 +914,5 @@
   </script>
 </body>
 </html>
+
 		
